@@ -241,6 +241,13 @@ nav{
   padding:14px 40px;cursor:pointer;background:transparent;text-decoration:none;transition:all 0.5s;font-weight:400;
 }
 .btn-enter:hover{border-color:rgba(255,255,255,0.5);color:#f0ece4;}
+.hero-text .hero-sub{margin-bottom:28px;}
+.hero-signup{flex:0 0 100%;display:flex;flex-direction:column;align-items:center;margin-bottom:14px;}
+.hero-step{font-size:10px;letter-spacing:0.4em;text-transform:uppercase;color:rgba(240,236,228,0.6);text-decoration:none;padding:6px 0;transition:color 0.3s;font-weight:400;}
+.hero-step:hover{color:#c9a84c;}
+.hero-signup .email-form{width:100%;margin:0 auto;background:rgba(14,12,9,0.55);border-color:rgba(201,168,76,0.45);}
+.hero-signup .rodo-wrap{width:100%;margin:12px auto 0;}
+.hero-signup .email-success{margin:0;}
 .scroll-hint{
   position:absolute;bottom:32px;left:50%;transform:translateX(-50%);z-index:6;
   display:flex;flex-direction:column;align-items:center;gap:8px;opacity:0.22;pointer-events:none;
@@ -768,8 +775,21 @@ footer{background:#f2f2f2;padding:28px 24px;border-top:1px solid #e8e8e8;}
     <h1 class="hero-h1">Pressed.<br><em>Not streamed.</em></h1>
     <p class="hero-sub">Physical music &nbsp;<span>|</span>&nbsp; Limited editions &nbsp;<span>|</span>&nbsp; No repress</p>
     <div class="hero-cta-row">
-    <a class="btn-enter" href="javascript:void(0)" onclick="window.location.href='closer.html';" onmouseover="this.style.borderColor='#c9a84c'" onmouseout="this.style.borderColor=''">Step inside</a>
-    <a class="btn-enter btn-enter-list" href="list.html">Be the first to know</a>
+    <div class="hero-signup" id="heroSignup">
+      <div class="email-form" id="heroEmailForm">
+        <input type="email" class="email-input" id="heroEmailInput" placeholder="your@email.com" aria-label="Email address" required>
+        <button class="email-btn" type="button" onclick="submitHeroEmail()">Join the list</button>
+      </div>
+      <div class="rodo-wrap" id="heroRodoWrap">
+        <label class="rodo-label">
+          <input type="checkbox" id="heroRodoCheck" class="rodo-check">
+          <span class="rodo-text">I agree to receive release news from Vellum Records. <a href="privacy.html" target="_blank" class="rodo-link">Privacy Policy</a>.</span>
+        </label>
+        <p class="rodo-error" id="heroRodoError" style="display:none;">Please accept the privacy policy to continue.</p>
+      </div>
+      <p class="email-success" id="heroEmailSuccess" style="display:none;">You're on the list. We'll be in touch.</p>
+    </div>
+    <a class="hero-step" href="closer.html">Step inside &rarr;</a>
   </div>
   </div>
   <div class="scroll-hint"><span>Scroll</span><div class="scroll-line"></div></div>
@@ -956,6 +976,35 @@ document.getElementById('csOverlay').addEventListener('click',function(e){
 });
 
 /* SUBMIT EMAIL → Google Forms (no-cors) */
+function submitHeroEmail(){
+  const input = document.getElementById('heroEmailInput');
+  const email = input.value.trim();
+  const rodo = document.getElementById('heroRodoCheck');
+  const rodoError = document.getElementById('heroRodoError');
+
+  if(!email || !/^[^@]+@[^@]+\.[^@]+$/.test(email)){
+    input.style.color='rgba(201,168,76,0.7)';
+    input.value='';
+    input.placeholder='Please enter a valid email';
+    setTimeout(function(){input.style.color='#e8e2d9';input.placeholder='your@email.com';},2000);
+    return;
+  }
+  if(!rodo.checked){
+    rodoError.style.display='block';
+    setTimeout(function(){rodoError.style.display='none';},3000);
+    return;
+  }
+
+  const url='https://docs.google.com/forms/d/e/1FAIpQLSftXWuoUBN023bXD5mrb-d-FS1EqZF12Bas1kmY6EH8521cIg/formResponse';
+  const body=new URLSearchParams();
+  body.append('entry.1491947319', email);
+  fetch(url,{method:'POST',mode:'no-cors',body:body});
+
+  document.getElementById('heroEmailForm').style.display='none';
+  document.getElementById('heroRodoWrap').style.display='none';
+  document.getElementById('heroEmailSuccess').style.display='block';
+}
+
 function submitEmail(){
   const input = document.getElementById('emailInput');
   const email = input.value.trim();
